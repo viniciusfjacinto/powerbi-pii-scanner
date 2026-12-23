@@ -60,6 +60,25 @@ def resposta(formato, linhas, descritor, dicionarios=None):
             "dsr": {"DS": [{"PH": [{"DM0": linhas}], "ValueDicts": dicionarios or {}}]}}
 
 
+class ExtrairChave(unittest.TestCase):
+    PRIVADO = "https://app.powerbi.com/groups/me/reports/0000/1111?ctid=2222&experience=power-bi"
+
+    def test_link_publico(self):
+        # {"k":"abc","t":"def"}
+        self.assertEqual(core.extrair_chave(
+            "https://app.powerbi.com/view?r=eyJrIjoiYWJjIiwidCI6ImRlZiJ9&pageName=x"), "abc")
+
+    def test_mensagem_diz_o_que_ha_de_errado(self):
+        for link, trecho in [
+                (self.PRIVADO, "painel privado"),
+                (self.PRIVADO + "&filter=a", "painel privado"),
+                ("", "Cole o link público"),
+                ("https://exemplo.invalid", "Cole o link público"),
+                ("https://app.powerbi.com/view?r=eyJrIjoi", "incompleto")]:
+            with self.subTest(link=link), self.assertRaisesRegex(core.LinkInvalido, trecho):
+                core.extrair_chave(link)
+
+
 class LerTabela(unittest.TestCase):
     FORMATO = [{"N": "G0", "T": 1, "DN": "D0"}, {"N": "G1", "T": 7}, {"N": "G2", "T": 4}]
     # de propósito fora de ordem: c0 está em G2, e c2 em G0

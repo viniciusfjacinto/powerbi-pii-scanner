@@ -14,7 +14,7 @@ auditar o SEU painel, não para extrair dados de terceiros.
 import argparse
 import sys
 
-from powerbi_pii_scanner import scanner
+from powerbi_pii_scanner import core, scanner
 
 GRAV = {"alta": "ALTA", "media": "média"}
 
@@ -74,7 +74,10 @@ def main():
     args = p.parse_args()
 
     print("Inspecionando estrutura do painel (sem ler dados)...")
-    ctx = scanner.inspecionar(args.link)
+    try:
+        ctx = scanner.inspecionar(args.link)
+    except core.LinkInvalido as e:
+        sys.exit(f"Erro: {e}")
     listar(ctx, args.auxiliares)
 
     if args.tabela:

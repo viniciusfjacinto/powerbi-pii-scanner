@@ -14,7 +14,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from powerbi_pii_scanner import demo, scanner
+from powerbi_pii_scanner import core, demo, scanner
 
 ROTULO = {
     "identificador": "Identificador (CPF, RG, código...)",
@@ -246,14 +246,13 @@ if ver_demo:
     abrir(demo.contexto())
 elif analisar:
     st.session_state.pop("ctx", None)
-    if "r=" not in link:
-        st.error("Cole o link público completo do painel. Ele começa com https://app.powerbi.com/view?r=")
-    else:
-        with st.spinner("Lendo a estrutura do painel (sem baixar dados)..."):
-            try:
-                abrir(scanner.inspecionar(link))
-            except Exception as e:
-                st.error(f"Não foi possível analisar o painel: {e}")
+    with st.spinner("Lendo a estrutura do painel (sem baixar dados)..."):
+        try:
+            abrir(scanner.inspecionar(link))
+        except core.LinkInvalido as e:
+            st.error(str(e))
+        except Exception as e:
+            st.error(f"Não foi possível analisar o painel: {e}")
 
 ctx = st.session_state.get("ctx")
 with capa:

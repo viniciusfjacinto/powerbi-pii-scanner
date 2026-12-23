@@ -14,6 +14,7 @@ import datetime
 import gzip
 import json
 import re
+import urllib.parse
 import urllib.request
 
 TIMEOUT = 60
@@ -33,11 +34,26 @@ CLUSTERS_CONHECIDOS = [
 # ---------------------------------------------------------------------------
 # Comunicação com a API pública
 # ---------------------------------------------------------------------------
+class LinkInvalido(ValueError):
+    """O link não é de um painel publicado na web. A mensagem é para o usuário."""
+
+
 def extrair_chave(link: str) -> str:
     """Extrai a 'resource key' de dentro do link ?r=... (base64 -> JSON -> k)."""
-    pedaco = link.split("r=")[1].split("&")[0]
-    pedaco += "=" * (-len(pedaco) % 4)
-    return json.loads(base64.b64decode(pedaco))["k"]
+    partes = urllib.parse.urlsplit(link.strip())
+    pedaco = urllib.parse.parse_qs(partes.query).get("r", [""])[0].replace(" ", "+")
+    if not pedaco:
+        if "/reports/" in partes.path or "/reportEmbed" in partes.path:
+            raise LinkInvalido(
+                "Este link é de um painel privado, que exige login. A ferramenta só analisa painéis "
+                "publicados com “Publicar na web”, cujo link começa com https://app.powerbi.com/view?r=")
+        raise LinkInvalido("Cole o link público completo do painel. "
+                           "Ele começa com https://app.powerbi.com/view?r=")
+    try:
+        pedaco += "=" * (-len(pedaco) % 4)
+        return json.loads(base64.b64decode(pedaco))["k"]
+    except (ValueError, KeyError, TypeError):
+        raise LinkInvalido("O link parece incompleto. Copie de novo o link inteiro do painel.") from None
 
 
 def _request(url, chave, corpo=None):
