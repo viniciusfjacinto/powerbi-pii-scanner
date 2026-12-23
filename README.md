@@ -4,11 +4,17 @@ Verifique se um painel **Power BI publicado com "Publicar na web"** expõe
 **dados pessoais** (CPF, nome, raça, deficiência, renda...) para qualquer
 pessoa com o link — sem login.
 
+**▶️ Use online: [powerbi-pii-scanner.streamlit.app](https://powerbi-pii-scanner.streamlit.app)**
+— não precisa instalar nada. Para só conhecer, clique em **Ver demonstração**
+(dados fictícios).
+
 > **Por que isso acontece?** A opção *Publicar na web / Publish to web* do
 > Power BI torna **todo o conjunto de dados** por trás do painel público, e não
 > só os gráficos que aparecem na tela. O modelo de dados responde a consultas
 > anônimas. Colunas e páginas "escondidas" **continuam consultáveis**. Se o
-> modelo tiver uma coluna de CPF, ela pode ser lida por qualquer um.
+> modelo tiver uma coluna de CPF, ela pode ser lida por qualquer um. A própria
+> [documentação da Microsoft](https://learn.microsoft.com/pt-br/power-bi/collaborate-share/service-publish-to-web)
+> faz esse alerta.
 
 ## O que a ferramenta faz
 
@@ -39,6 +45,8 @@ auditar. Ler dados pessoais de terceiros sem base legal viola a
 
 ## Instalação
 
+Só é necessária para rodar no seu computador ou usar a linha de comando.
+
 ```bash
 git clone https://github.com/viniciusfjacinto/powerbi-pii-scanner.git
 cd powerbi-pii-scanner
@@ -51,15 +59,24 @@ A biblioteca e a CLI funcionam só com Python 3.8+ (biblioteca padrão).
 
 ### Interface web (mais fácil)
 
+Abra [powerbi-pii-scanner.streamlit.app](https://powerbi-pii-scanner.streamlit.app)
+ou rode no seu computador:
+
 ```bash
 streamlit run app.py
 ```
 
+> **Online ou local?** Na versão online, o link do painel e os dados lidos passam
+> pelos servidores do Streamlit antes de serem mascarados. Se você suspeita que o
+> painel expõe dados pessoais, prefira rodar localmente.
+
 Cole o link, clique em **Analisar painel**, escolha uma tabela e, se quiser,
-**Verificar amostra mascarada**.
+**Verificar amostra mascarada**. O link precisa ser o público, que começa com
+`https://app.powerbi.com/view?r=`. Painéis privados, que exigem login, não são
+suportados.
 
 Para apresentar a ferramenta, use **Ver demonstração**: um painel fictício, que
-funciona sem internet e não expõe nenhum painel real.
+não expõe nenhum painel real e, rodando localmente, funciona sem internet.
 
 ### Linha de comando
 
