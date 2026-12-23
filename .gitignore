@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.DS_Store
+.idea/
+.vscode/
+
+# NUNCA versionar dados extraídos de painéis (podem conter dados pessoais)
+saidas/
+*.csv
+*.xlsx
+*.json
+!package*.json
